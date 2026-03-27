@@ -1,15 +1,18 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Skill Recommendation System API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication operations
+  - name: recommendations
+    description: Skill recommendation operations
 paths:
   /healthz:
     get:
@@ -24,6 +27,133 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /auth/register:
+    post:
+      operationId: register
+      tags: [auth]
+      summary: Register a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AuthRequest"
+      responses:
+        "200":
+          description: Registration successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: User already exists
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login with credentials
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AuthRequest"
+      responses:
+        "200":
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Logout current user
+      responses:
+        "200":
+          description: Logged out successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current user info
+      responses:
+        "200":
+          description: Current user info
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserInfo"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /recommendations:
+    post:
+      operationId: getRecommendations
+      tags: [recommendations]
+      summary: Get skill recommendations based on user profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RecommendationRequest"
+      responses:
+        "200":
+          description: Top skill recommendations
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecommendationResponse"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /recommendations/dataset-stats:
+    get:
+      operationId: getDatasetStats
+      tags: [recommendations]
+      summary: Get dataset statistics
+      responses:
+        "200":
+          description: Dataset stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DatasetStats"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +164,180 @@ components:
       required:
         - status
 
+    AuthRequest:
+      type: object
+      properties:
+        username:
+          type: string
+          minLength: 3
+        password:
+          type: string
+          minLength: 6
+      required:
+        - username
+        - password
+
+    AuthResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        user:
+          $ref: "#/components/schemas/UserInfo"
+        message:
+          type: string
+      required:
+        - success
+        - user
+        - message
+
+    UserInfo:
+      type: object
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - username
+        - createdAt
+
+    RecommendationRequest:
+      type: object
+      properties:
+        skills:
+          type: string
+          description: Current skills (comma-separated)
+        languages:
+          type: string
+          description: Programming languages known
+        certifications:
+          type: string
+          description: Existing certifications
+        interest:
+          type: string
+          description: Areas of interest
+        subject:
+          type: string
+          description: Academic or professional subject background
+      required:
+        - skills
+        - languages
+        - interest
+        - subject
+
+    RecommendationItem:
+      type: object
+      properties:
+        rank:
+          type: integer
+        recommendedSkill:
+          type: string
+        recommendedCourse:
+          type: string
+        recommendedCertification:
+          type: string
+        similarityScore:
+          type: number
+          format: float
+        similarityPercentage:
+          type: string
+        explanation:
+          type: string
+        matchedProfile:
+          $ref: "#/components/schemas/MatchedProfile"
+      required:
+        - rank
+        - recommendedSkill
+        - recommendedCourse
+        - recommendedCertification
+        - similarityScore
+        - similarityPercentage
+        - explanation
+        - matchedProfile
+
+    MatchedProfile:
+      type: object
+      properties:
+        skills:
+          type: string
+        languages:
+          type: string
+        certifications:
+          type: string
+        interest:
+          type: string
+        subject:
+          type: string
+      required:
+        - skills
+        - languages
+        - certifications
+        - interest
+        - subject
+
+    RecommendationResponse:
+      type: object
+      properties:
+        recommendations:
+          type: array
+          items:
+            $ref: "#/components/schemas/RecommendationItem"
+        inputProfile:
+          $ref: "#/components/schemas/RecommendationRequest"
+        totalMatched:
+          type: integer
+      required:
+        - recommendations
+        - inputProfile
+        - totalMatched
+
+    DatasetStats:
+      type: object
+      properties:
+        totalProfiles:
+          type: integer
+        uniqueSkills:
+          type: integer
+        uniqueCourses:
+          type: integer
+        uniqueCertifications:
+          type: integer
+        topSkills:
+          type: array
+          items:
+            type: string
+        topInterests:
+          type: array
+          items:
+            type: string
+      required:
+        - totalProfiles
+        - uniqueSkills
+        - uniqueCourses
+        - uniqueCertifications
+        - topSkills
+        - topInterests
+
+    MessageResponse:
+      type: object
+      properties:
+        message:
+          type: string
+      required:
+        - message
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+      required:
+        - error
+        - message

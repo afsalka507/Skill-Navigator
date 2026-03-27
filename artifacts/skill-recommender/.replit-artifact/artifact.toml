@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Skill Recommendation System"
+version = "1.0.0"
+id = "artifacts/skill-recommender"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 22650
+
+[services.development]
+run = "pnpm --filter @workspace/skill-recommender run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/skill-recommender", "run", "build" ]
+publicDir = "artifacts/skill-recommender/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "22650"
+BASE_PATH = "/"
