@@ -67,7 +67,7 @@ export default function RecommendPage() {
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Form Column */}
-          <div className={`lg:col-span-${results ? '5' : '8 lg:col-start-3'} transition-all duration-500`}>
+          <div className={results ? 'lg:col-span-5' : 'lg:col-span-8 lg:col-start-3'}>
             <div className="glass-card p-6 md:p-8 rounded-2xl relative overflow-hidden">
               <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-blue-500 to-primary" />
               
