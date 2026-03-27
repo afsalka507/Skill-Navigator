@@ -14,16 +14,14 @@ const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       retry: (failureCount, error: any) => {
-        // Don't retry on 401 or 403 errors
         if (error?.status === 401 || error?.status === 403) return false;
         return failureCount < 2;
       },
-      staleTime: 1000 * 60 * 5, // 5 minutes
+      staleTime: 1000 * 60 * 5,
     },
   },
 });
 
-// Protected Route Component
 function ProtectedRoute({ component: Component }: { component: React.ComponentType }) {
   const { isAuthenticated, isLoading } = useAuth();
 
@@ -42,7 +40,6 @@ function ProtectedRoute({ component: Component }: { component: React.ComponentTy
   return <Component />;
 }
 
-// Redirect if already authenticated
 function AuthRoute({ component: Component }: { component: React.ComponentType }) {
   const { isAuthenticated, isLoading } = useAuth();
 
@@ -63,18 +60,38 @@ function AuthRoute({ component: Component }: { component: React.ComponentType })
 
 function Router() {
   return (
-    <Layout>
-      <Switch>
-        <Route path="/" component={Home} />
-        <Route path="/auth">
-          {() => <AuthRoute component={AuthPage} />}
-        </Route>
-        <Route path="/recommend">
-          {() => <ProtectedRoute component={RecommendPage} />}
-        </Route>
-        <Route component={NotFound} />
-      </Switch>
-    </Layout>
+    <Switch>
+      {/* Home — slide layout, no footer (last slide is the credit) */}
+      <Route path="/">
+        {() => (
+          <Layout showFooter={false}>
+            <Home />
+          </Layout>
+        )}
+      </Route>
+
+      {/* Auth — full-screen split, no layout wrapper */}
+      <Route path="/auth">
+        {() => <AuthRoute component={AuthPage} />}
+      </Route>
+
+      {/* Recommend — standard layout with footer */}
+      <Route path="/recommend">
+        {() => (
+          <Layout>
+            <ProtectedRoute component={RecommendPage} />
+          </Layout>
+        )}
+      </Route>
+
+      <Route>
+        {() => (
+          <Layout>
+            <NotFound />
+          </Layout>
+        )}
+      </Route>
+    </Switch>
   );
 }
 
